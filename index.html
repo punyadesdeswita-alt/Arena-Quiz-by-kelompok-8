@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arena Quiz</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Warna Dasar */
+        :root {
+            --color-background-light: #fdf5e6;
+            --color-primary: #8fbc8f;
+            --color-secondary: #a0522d;
+            --color-text-dark: #36454f;
+            --color-text-light: #ffffff;
+            --color-correct: #38761d;
+            --color-wrong: #cc0000;
+        }
+
+        /* Pengaturan Global */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--color-background-light);
+            color: var(--color-text-dark);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: var(--color-background-light);
+            width: 100%;
+            text-align: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #e0d9c4;
+        }
+
+        header h1 {
+            font-family: 'Playfair Display', serif;
+            color: var(--color-secondary);
+            margin: 0;
+        }
+
+        header nav a {
+            color: var(--color-secondary);
+            text-decoration: none;
+            margin: 0 10px;
+            font-weight: 600;
+        }
+
+        #app-container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            background-color: white;
+            border-radius: 10px;
+        }
+
+        /* PERBAIKAN CSS: Menggunakan !important untuk memastikan hanya satu layar yang aktif */
+        .screen {
+            display: none !important;
+            padding: 20px;
+        }
+
+        .screen.active {
+            display: block !important;
+        }
+
+        h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--color-secondary);
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        /* --- Beranda --- */
+        #home-screen {
+            text-align: center;
+        }
+
+        .hero-content {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 40px 20px;
+            background-color: #f8f0e3;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .hero-bg {
+            text-align: left;
+            max-width: 50%;
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            color: var(--color-secondary);
+            margin-bottom: 5px;
+        }
+
+        .title-quiz {
+            font-family: 'Playfair Display', serif;
+            font-size: 4em;
+            color: var(--color-secondary);
+            margin: 0;
+            line-height: 1.1;
+        }
+
+        .tagline {
+            font-size: 1.2em;
+            margin-top: 10px;
+            margin-bottom: 30px;
+        }
+
+        .support-images img {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            margin: 10px;
+            border: 5px solid white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .main-button {
+            background-color: var(--color-primary);
+            color: var(--color-text-light);
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            font-weight: 600;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-transform: uppercase;
+        }
+
+        .main-button:hover {
+            background-color: #79a679;
+        }
+
+        .main-button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* --- Seleksi Quiz --- */
+        .quiz-options {
+            display: flex;
+            justify-content: space-around;
+            gap: 20px;
+            text-align: center;
+        }
+
+        .quiz-card {
+            border: 1px solid #e0d9c4;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: box-shadow 0.3s, transform 0.3s;
+            background-color: white;
+            flex: 1;
+        }
+
+        .quiz-card:hover {
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .quiz-card img {
+            width: 100%;
+            height: auto;
+            max-height: 150px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+
+        .quiz-card p {
+            font-weight: 600;
+            color: var(--color-text-dark);
+        }
+
+        /* --- Cara Bermain --- */
+        .rules-box {
+            background-color: #fffaf0;
+            border: 2px dashed var(--color-secondary);
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 600px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .rules-box p {
+            line-height: 1.6;
+            margin: 10px 0;
+        }
+
+        .rules-box .warning {
+            color: var(--color-wrong);
+            font-weight: 700;
+        }
+        
+        /* --- Quiz Selesai (End Message) --- */
+        #finish-message-screen {
+            text-align: center;
+            padding: 40px;
+        }
+        
+        #finish-message-screen h3 {
+            font-size: 2.5em;
+            color: var(--color-primary);
+            margin-bottom: 10px;
+        }
+
+        /* --- Quiz Aktif --- */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ccc;
+        }
+
+        #timer {
+            color: var(--color-wrong);
+        }
+
+        .question-box {
+            margin-bottom: 20px;
+        }
+
+        #question-text {
+            font-size: 1.2em;
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .option-button {
+            background-color: #fff;
+            border: 2px solid var(--color-primary);
+            color: var(--color-text-dark);
+            padding: 15px;
+            text-align: left;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background-color 0.3s, border-color 0.3s;
+            font-size: 1em;
+        }
+
+        .option-button:hover:not(.selected):not([disabled]) {
+            background-color: #f0f8ff;
+            border-color: var(--color-secondary);
+        }
+
+        /* Status Jawaban */
+        .option-button.correct {
+            background-color: var(--color-correct);
+            color: var(--color-text-light);
+            border-color: var(--color-correct);
+            font-weight: 700;
+        }
+
+        .option-button.wrong {
+            background-color: var(--color-wrong);
+            color: var(--color-text-light);
+            border-color: var(--color-wrong);
+            font-weight: 700;
+        }
+
+        .option-button.selected {
+            border-width: 3px;
+            border-color: var(--color-secondary);
+        }
+
+        /* --- Skor --- */
+        #score-screen {
+             /* Pastikan skor dan review berada dalam satu layar */
+             display: flex;
+             flex-direction: column;
+             align-items: center;
+        }
+        
+        .score-summary {
+            text-align: center;
+            margin-bottom: 30px;
+            width: 100%;
+        }
+
+        .score-box {
+            background-color: var(--color-secondary);
+            color: var(--color-text-light);
+            padding: 20px;
+            margin: 0 auto 15px;
+            width: fit-content;
+            border-radius: 8px;
+        }
+
+        #final-score {
+            font-size: 3em;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+        }
+
+        .message {
+            font-size: 1.2em;
+            font-style: italic;
+            color: var(--color-secondary);
+        }
+
+        .review-area {
+            margin-top: 20px;
+            border-top: 1px solid #ccc;
+            padding-top: 20px;
+            width: 100%; /* Lebar penuh container */
+            max-height: 400px; /* Membuat scrollable area */
+            overflow-y: auto;
+        }
+
+        .answer-review-card {
+            border: 1px solid #ccc;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+
+        .answer-review-card.correct {
+            background-color: #e6ffe6;
+            border-color: var(--color-correct);
+        }
+
+        .answer-review-card.wrong {
+            background-color: #ffe6e6;
+            border-color: var(--color-wrong);
+        }
+
+        .answer-review-card p {
+            margin: 5px 0;
+        }
+
+        .answer-review-card .review-question {
+            font-weight: 600;
+        }
+
+        .answer-review-card .review-details {
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Arena Quiz</h1>
+        <nav>
+            <a href="#" id="home-nav-link">Beranda</a>
+        </nav>
+    </header>
+
+    <main id="app-container">
+        <section id="home-screen" class="screen active">
+            <div class="hero-content">
+                <div class="hero-bg">
+                    <p class="subtitle">Ayo Uji Pengetahuanmu!</p>
+                    <h2 class="title-quiz">Arena Quiz</h2>
+                    <p class="tagline">Tantangan segar untuk meningkatkan wawasanmu.</p>
+                    <button id="play-now-btn" class="main-button">PLAY NOW</button>
+                </div>
+                <div class="support-images">
+                    <img src="../Kuis.jpg" alt="Ilustrasi Quiz 1">
+                    <img src="Kuis.jpg" alt="Ilustrasi Quiz 2">
+                </div>
+            </div>
+        </section>
+
+        <section id="selection-screen" class="screen">
+            <h3>Pilih Quiz Favoritmu!</h3>
+            <div class="quiz-options">
+                <div class="quiz-card" data-quiz="mtk">
+                    <img src="Mtk.jpg" alt="Quiz Matematika">
+                    <p>Quiz Matematika</p>
+                </div>
+                <div class="quiz-card" data-quiz="sosbud">
+                    <img src="Sosial budaya.jpg" alt="Quiz Sosial Budaya">
+                    <p>Quiz Sosial Budaya</p>
+                </div>
+                <div class="quiz-card" data-quiz="sejarah">
+                    <img src="Sejarah.jpg" alt="Quiz Sejarah">
+                    <p>Quiz Sejarah</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="rules-screen" class="screen">
+            <h3>Cara Bermain</h3>
+            <div class="rules-box">
+                <p><strong>Total Soal:</strong> 10</p>
+                <p><strong>Poin per Soal Benar:</strong> 10 poin</p>
+                <p><strong>Waktu per Soal:</strong> 30 detik</p>
+                <p class="warning">Jika waktu habis, soal dianggap **hangus**, dan poin tidak didapat.</p>
+                <p>Jawab dengan jujur dan cepat!</p>
+                <button id="start-quiz-btn" class="main-button">START QUIZ</button>
+            </div>
+        </section>
+
+        <section id="quiz-screen" class="screen">
+            <h3 id="quiz-title"></h3>
+            <div class="quiz-header">
+                <span id="question-number">Soal 1/10</span>
+                <span id="timer">Waktu: 30s</span>
+            </div>
+            <div class="question-box">
+                <p id="question-text">Teks Pertanyaan...</p>
+                <div id="options-container" class="options-grid">
+                    </div>
+            </div>
+            <button id="next-question-btn" class="main-button hidden" disabled>NEXT</button>
+        </section>
+        
+        <section id="finish-message-screen" class="screen">
+            <h3>Quiz Telah Selesai! 🎉</h3>
+            <p>Anda telah menyelesaikan semua 10 soal dari Quiz <strong id="final-quiz-message-title"></strong>.</p>
+            <p>Klik tombol di bawah ini untuk melihat hasil akhir Anda.</p>
+            <button id="check-score-btn" class="main-button">CEK SKOR JAWABAN</button>
+        </section>
+
+
+        <section id="score-screen" class="screen">
+            <h3>Hasil Quiz: <span id="final-quiz-title"></span></h3>
+            <div class="score-summary">
+                <div class="score-box">
+                    <p>Skor Anda:</p>
+                    <div id="final-score">0/100</div>
+                </div>
+                <p id="score-message" class="message"></p>
+            </div>
+
+            <div class="review-area">
+                <h4>Ulasan Jawaban:</h4>
+                <div id="answers-review">
+                    </div>
+            </div>
+            
+            <button id="back-to-home-btn" class="main-button">KEMBALI KE BERANDA</button>
+        </section>
+    </main>
+    
+    <script>
+        // --- Data Soal Quiz ---
+        const quizData = {
+            mtk: {
+                title: "Quiz Matematika",
+                questions: [
+                    { q: "Berapakah hasil dari 7 x 8?", options: ["49", "56", "64", "72"], answer: "56" },
+                    { q: "Berapakah nilai dari (2+3) x 5?", options: ["25", "15", "13", "30"], answer: "25" },
+                    { q: "Akar kuadrat dari 81 adalah?", options: ["7", "8", "9", "10"], answer: "9" },
+                    { q: "Hitunglah: 100 - (15 x 4)", options: ["40", "50", "60", "70"], answer: "40" },
+                    { q: "Angka prima genap adalah?", options: ["1", "2", "3", "4"], answer: "2" },
+                    { q: "Berapa sisi yang dimiliki sebuah kubus?", options: ["4", "6", "8", "12"], answer: "6" },
+                    { q: "Nilai dari 2^5 adalah?", options: ["10", "16", "32", "64"], answer: "32" },
+                    { q: "Berapa derajat sudut siku-siku?", options: ["45", "90", "180", "360"], answer: "90" },
+                    { q: "1 km = ... meter?", options: ["10", "100", "1000", "10000"], answer: "1000" },
+                    { q: "Jika x = 5 dan y = 3, maka x + 2y = ...?", options: ["8", "11", "15", "16"], answer: "11" },
+                ]
+            },
+            sosbud: {
+                title: "Quiz Sosial Budaya",
+                questions: [
+                    { q: "Pancasila adalah dasar negara RI. Sila ke-3 berbunyi?", options: ["Ketuhanan Yang Maha Esa", "Kemanusiaan yang Adil dan Beradab", "Persatuan Indonesia", "Kerakyatan yang Dipimpin oleh Hikmat Kebijaksanaan"], answer: "Persatuan Indonesia" },
+                    { q: "Bahasa resmi PBB adalah?", options: ["Inggris, Perancis, Spanyol, Rusia, Arab, Tiongkok", "Inggris, Jerman, Italia, Spanyol, Arab, Tiongkok", "Inggris, Perancis, Spanyol, Rusia, Tiongkok, Jepang", "Inggris, Perancis, Spanyol, Rusia, Arab, Korea"], answer: "Inggris, Perancis, Spanyol, Rusia, Arab, Tiongkok" },
+                    { q: "Tarian tradisional dari Bali yang terkenal adalah?", options: ["Saman", "Jaipong", "Kecak", "Reog"], answer: "Kecak" },
+                    { q: "Istilah untuk pertukaran barang tanpa uang adalah?", options: ["Jual beli", "Barter", "Monopoli", "Ekonomi"], answer: "Barter" },
+                    { q: "Apa nama lembaga tertinggi di Indonesia yang memegang kekuasaan legislatif?", options: ["Mahkamah Agung", "DPR", "Presiden", "MK"], answer: "DPR" },
+                    { q: "Tradisi upacara pembakaran mayat di Bali disebut?", options: ["Ngaben", "Sekaten", "Yadnya Kasada", "Gerebeg"], answer: "Ngaben" },
+                    { q: "Negara yang terkenal dengan Tembok Besarnya adalah?", options: ["India", "Jepang", "Korea", "Tiongkok"], answer: "Tiongkok" },
+                    { q: "Salah satu fungsi utama keluarga adalah?", options: ["Fungsi Ekonomi", "Fungsi Legislatif", "Fungsi Eksklusif", "Fungsi Perdagangan"], answer: "Fungsi Ekonomi" },
+                    { q: "Apa nama benua terluas di dunia?", options: ["Afrika", "Amerika", "Asia", "Eropa"], answer: "Asia" },
+                    { q: "Siapa penemu teori evolusi melalui seleksi alam?", options: ["Isaac Newton", "Albert Einstein", "Charles Darwin", "Galileo Galilei"], answer: "Charles Darwin" },
+                ]
+            },
+            sejarah: {
+                title: "Quiz Sejarah",
+                questions: [
+                    { q: "Proklamasi Kemerdekaan RI terjadi pada tanggal?", options: ["17 Agustus 1945", "18 Agustus 1945", "17 September 1945", "17 Juli 1945"], answer: "17 Agustus 1945" },
+                    { q: "Siapakah Presiden pertama Republik Indonesia?", options: ["Moh. Hatta", "Sultan Syahrir", "Soekarno", "Sudirman"], answer: "Soekarno" },
+                    { q: "Perang Dunia II dimulai pada tahun?", options: ["1914", "1939", "1941", "1945"], answer: "1939" },
+                    { q: "Raja pertama Kerajaan Majapahit adalah?", options: ["Hayam Wuruk", "Raden Wijaya", "Gajah Mada", "Ken Arok"], answer: "Raden Wijaya" },
+                    { q: "Penemuan mesin uap dikaitkan dengan?", options: ["Thomas Edison", "Nikola Tesla", "James Watt", "Wright Bersaudara"], answer: "James Watt" },
+                    { q: "Siapakah yang dikenal sebagai 'Bapak Proklamator' Indonesia?", options: ["Ahmad Soebardjo", "Sayuti Melik", "Soekarno dan Hatta", "Sutan Syahrir"], answer: "Soekarno dan Hatta" },
+                    { q: "Tujuan utama kedatangan bangsa Eropa ke Nusantara (3G) adalah Gold, Gospel, dan...?", options: ["Gandum", "Glory", "Gurun", "Global"], answer: "Glory" },
+                    { q: "Peninggalan candi Borobudur berasal dari kerajaan?", options: ["Sriwijaya", "Majapahit", "Mataram Kuno", "Singasari"], answer: "Mataram Kuno" },
+                    { q: "Peristiwa Rengasdengklok terjadi sebelum peristiwa?", options: ["Perang Dunia I", "Perumusan Teks Proklamasi", "Sumpah Pemuda", "Supersemar"], answer: "Perumusan Teks Proklamasi" },
+                    { q: "Organisasi pergerakan nasional pertama di Indonesia adalah?", options: ["Indische Partij", "Sarekat Islam", "Budi Utomo", "PNI"], answer: "Budi Utomo" },
+                ]
+            }
+        };
+
+        // --- Variabel Global Status Quiz ---
+        let currentQuiz = null; 
+        let currentQuestionIndex = 0; 
+        let correctAnswersCount = 0; 
+        let timerInterval; 
+        const TIME_PER_QUESTION = 30; 
+        let userAnswerHistory = [];
+        let selectedAnswerForNext = null; 
+
+        // --- Logika Pergantian Halaman ---
+
+        function showScreen(screenId) {
+            const screens = document.querySelectorAll('.screen');
+            // LOOPING: Menyembunyikan semua layar
+            for (const screen of screens) {
+                screen.classList.remove('active');
+            }
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function showHome() {
+            clearInterval(timerInterval);
+            showScreen('home-screen');
+            currentQuiz = null;
+            currentQuestionIndex = 0;
+            userAnswerHistory = [];
+            correctAnswersCount = 0;
+            selectedAnswerForNext = null;
+        }
+
+        function showSelection() {
+            showScreen('selection-screen');
+        }
+
+        function showRules(quizKey) {
+            currentQuiz = quizData[quizKey];
+            if (!currentQuiz) {
+                alert("Quiz tidak ditemukan!");
+                showHome();
+                return;
+            }
+            showScreen('rules-screen');
+            document.getElementById('start-quiz-btn').onclick = () => startQuiz(quizKey);
+        }
+
+        function startQuiz(quizKey) {
+            currentQuestionIndex = 0;
+            correctAnswersCount = 0;
+            userAnswerHistory = [];
+            selectedAnswerForNext = null;
+            currentQuiz = quizData[quizKey];
+            
+            document.getElementById('quiz-title').textContent = currentQuiz.title;
+            showScreen('quiz-screen');
+            
+            loadQuestion();
+        }
+
+        // --- Logika Quiz & Timer ---
+
+        function startTimer() {
+            clearInterval(timerInterval); 
+            let timeLeft = TIME_PER_QUESTION;
+            const timerEl = document.getElementById('timer');
+            timerEl.textContent = `Waktu: ${timeLeft}s`;
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerEl.textContent = `Waktu: ${timeLeft}s`;
+
+                // IF-ELSE: Kondisi waktu habis (Soal hangus)
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    // Panggil fungsi penanganan jawaban dengan null (hangus)
+                    saveAnswer(null, true);
+                }
+            }, 1000);
+        }
+
+        function loadQuestion() {
+            clearInterval(timerInterval);
+            
+            // Cek apakah semua soal sudah selesai
+            if (currentQuestionIndex >= currentQuiz.questions.length) {
+                showFinishMessageScreen(); // Pindah ke layar "Quiz Telah Selesai!"
+                return;
+            }
+
+            const question = currentQuiz.questions[currentQuestionIndex];
+            const questionNumberEl = document.getElementById('question-number');
+            const questionTextEl = document.getElementById('question-text');
+            const optionsContainer = document.getElementById('options-container');
+            const nextQuestionBtn = document.getElementById('next-question-btn');
+
+            // Reset UI
+            optionsContainer.innerHTML = '';
+            nextQuestionBtn.classList.add('hidden');
+            nextQuestionBtn.disabled = true;
+            selectedAnswerForNext = null; 
+            
+            questionNumberEl.textContent = `Soal ${currentQuestionIndex + 1}/${currentQuiz.questions.length}`;
+            questionTextEl.textContent = `${currentQuestionIndex + 1}. ${question.q}`;
+
+            // LOOPING: Membuat tombol opsi jawaban
+            question.options.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'option-button';
+                button.textContent = option;
+                button.onclick = () => selectAnswer(button, option); 
+                optionsContainer.appendChild(button);
+            });
+
+            startTimer();
+        }
+
+        function selectAnswer(selectedButton, selectedAnswer) {
+            // Hilangkan status selected dari tombol lain
+            document.querySelectorAll('#options-container button').forEach(btn => {
+                btn.classList.remove('selected');
+                btn.disabled = false; // Pastikan tidak ada tombol yang ter-disable
+            });
+            
+            // Tandai tombol yang dipilih
+            selectedButton.classList.add('selected'); 
+
+            selectedAnswerForNext = selectedAnswer; // Simpan jawaban yang dipilih
+            
+            const isLastQuestion = currentQuestionIndex === currentQuiz.questions.length - 1;
+            const nextQuestionBtn = document.getElementById('next-question-btn');
+
+            // Tampilkan tombol NEXT/SELESAI
+            nextQuestionBtn.classList.remove('hidden');
+            nextQuestionBtn.disabled = false;
+            
+            // Ganti teks tombol jika ini adalah soal terakhir
+            nextQuestionBtn.textContent = isLastQuestion ? 'SELESAIKAN KUIS' : 'NEXT';
+            
+            clearInterval(timerInterval);
+
+            // Tautkan tombol NEXT/SELESAI untuk memanggil fungsi penyimpanan jawaban
+            nextQuestionBtn.onclick = () => saveAnswer(selectedAnswerForNext, false);
+        }
+
+        function saveAnswer(selectedAnswer, isTimeout) {
+            // Fungsi ini dipanggil saat NEXT/SELESAI diklik atau saat WAKTU HABIS
+
+            const question = currentQuiz.questions[currentQuestionIndex];
+            // Pengecekan jawaban hanya dilakukan di sini, TIDAK ADA FEEDBACK VISUAL di soal
+            const isCorrect = selectedAnswer === question.answer; 
+
+            if (isCorrect && !isTimeout) {
+                correctAnswersCount++;
+            }
+            
+            // Simpan riwayat jawaban
+            userAnswerHistory.push({
+                questionText: question.q,
+                correctAnswer: question.answer,
+                userAnswer: isTimeout ? null : selectedAnswer,
+                // Status benar/salah dicatat
+                isCorrect: isCorrect && !isTimeout 
+            });
+
+            // Langsung pindah ke soal berikutnya
+            currentQuestionIndex++;
+            loadQuestion(); 
+        }
+
+        function showFinishMessageScreen() {
+            clearInterval(timerInterval);
+            document.getElementById('final-quiz-message-title').textContent = currentQuiz.title;
+            showScreen('finish-message-screen');
+            document.getElementById('check-score-btn').onclick = showScoreScreen;
+        }
+
+
+        // --- Logika Halaman Skor & Review ---
+
+        function showScoreScreen() {
+            showScreen('score-screen');
+            
+            const finalScoreEl = document.getElementById('final-score');
+            const scoreMessageEl = document.getElementById('score-message');
+            const reviewAreaEl = document.getElementById('answers-review');
+            const totalQuestions = currentQuiz.questions.length;
+            
+            const finalScore = correctAnswersCount * 10;
+            const maxScore = totalQuestions * 10;
+
+            document.getElementById('final-quiz-title').textContent = currentQuiz.title;
+            finalScoreEl.textContent = `${finalScore}/${maxScore}`;
+
+            // Pesan berdasarkan skor
+            let message = "";
+            if (finalScore === maxScore) {
+                message = "SKOR SEMPURNA! Kamu benar-benar hebat! 🏆";
+            } else if (finalScore >= maxScore * 0.7) {
+                message = "Kamu hebat! Terus berlatih dan semangat yaa. 💪";
+            } else if (finalScore >= maxScore * 0.4) {
+                message = "Sudah cukup baik, coba lagi dan tingkatkan skormu! 👍";
+            } else {
+                message = "Jangan patah semangat! Perlu lebih banyak belajar, kamu pasti bisa! 💡";
+            }
+            scoreMessageEl.textContent = message;
+
+            // Tampilkan Ulasan Jawaban (Scrollable)
+            reviewAreaEl.innerHTML = '';
+            userAnswerHistory.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = `answer-review-card ${item.isCorrect ? 'correct' : 'wrong'}`;
+                
+                let status = item.isCorrect ? 'BENAR' : (item.userAnswer === null ? 'HANGUS (Waktu Habis)' : 'SALAH');
+                
+                card.innerHTML = `
+                    <p class="review-question"><strong>Soal ${index + 1}:</strong> ${item.questionText}</p>
+                    <div class="review-details">
+                        <p>Status: <strong>${status}</strong></p>
+                        <p>Jawaban Kamu: ${item.userAnswer !== null ? item.userAnswer : '- (Tidak Dijawab/Hangus)'}</p>
+                        <p>Jawaban Benar: ${item.correctAnswer}</p>
+                    </div>
+                `;
+                reviewAreaEl.appendChild(card);
+            });
+
+            document.getElementById('back-to-home-btn').onclick = showHome;
+        }
+
+        // --- Inisialisasi Event Listener Dijalankan SETELAH DOM SIAP ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const playNowBtn = document.getElementById('play-now-btn');
+            const quizOptions = document.querySelector('.quiz-options');
+            const homeNavLink = document.getElementById('home-nav-link');
+
+            // 1. Tombol 'PLAY NOW' di Beranda
+            playNowBtn.addEventListener('click', showSelection);
+
+            // 2. Klik pada Pilihan Quiz (delegasi event)
+            quizOptions.addEventListener('click', (e) => {
+                const card = e.target.closest('.quiz-card'); 
+                if (card) {
+                    const quizKey = card.getAttribute('data-quiz');
+                    showRules(quizKey);
+                }
+            });
+
+            // 3. Tombol Beranda di Header
+            homeNavLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                showHome();
+            });
+
+            // Mulai dari halaman beranda saat pertama kali dimuat
+            showHome();
+        });
+    </script>
+</body>
+</html>
